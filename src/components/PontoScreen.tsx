@@ -92,7 +92,9 @@ export const PontoScreen: React.FC<Props> = ({ usuario }) => {
       if (err.code === err.PERMISSION_DENIED) {
         setErroGps('Permissão de localização negada. Ative o GPS no navegador.');
       } else {
-        setErroGps('Não foi possível obter sua localização. Tente novamente.');
+        setErroGps(
+          `Não foi possível obter sua localização (código ${err.code}: ${err.message || 'indisponível'}).`
+        );
       }
     };
 
