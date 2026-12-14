@@ -82,12 +82,29 @@ export const PontoScreen: React.FC<Props> = ({ usuario }) => {
     setBuscandoGps(true);
     setErroGps('');
 
+    let finalizado = false;
+    const hardTimeout = setTimeout(() => {
+      if (!finalizado) {
+        finalizado = true;
+        setBuscandoGps(false);
+        setErroGps(
+          'Tempo esgotado ao buscar GPS. Verifique se a localização está ativada no aparelho e clique em Atualizar GPS.'
+        );
+      }
+    }, 7000);
+
     const onSuccess = (pos: GeolocationPosition) => {
+      if (finalizado) return;
+      finalizado = true;
+      clearTimeout(hardTimeout);
       setCoords({ lat: pos.coords.latitude, lon: pos.coords.longitude });
       setBuscandoGps(false);
     };
 
     const onErrorFinal = (err: GeolocationPositionError) => {
+      if (finalizado) return;
+      finalizado = true;
+      clearTimeout(hardTimeout);
       setBuscandoGps(false);
       if (err.code === err.PERMISSION_DENIED) {
         setErroGps('Permissão de localização negada. Ative o GPS no navegador.');
@@ -105,14 +122,13 @@ export const PontoScreen: React.FC<Props> = ({ usuario }) => {
           onErrorFinal(err);
           return;
         }
-        // Fallback sem alta precisão (funciona melhor em desktop/ambientes fechados)
         navigator.geolocation.getCurrentPosition(onSuccess, onErrorFinal, {
           enableHighAccuracy: false,
-          timeout: 10000,
-          maximumAge: 30000,
+          timeout: 4000,
+          maximumAge: 60000,
         });
       },
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+      { enableHighAccuracy: true, timeout: 3500, maximumAge: 60000 }
     );
   }, []);
 
