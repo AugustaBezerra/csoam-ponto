@@ -81,22 +81,36 @@ export const PontoScreen: React.FC<Props> = ({ usuario }) => {
     }
     setBuscandoGps(true);
     setErroGps('');
+
+    const onSuccess = (pos: GeolocationPosition) => {
+      setCoords({ lat: pos.coords.latitude, lon: pos.coords.longitude });
+      setBuscandoGps(false);
+    };
+
+    const onErrorFinal = (err: GeolocationPositionError) => {
+      setBuscandoGps(false);
+      if (err.code === err.PERMISSION_DENIED) {
+        setErroGps('Permissão de localização negada. Ative o GPS no navegador.');
+      } else {
+        setErroGps('Não foi possível obter sua localização. Tente novamente.');
+      }
+    };
+
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = pos.coords.latitude;
-        const lon = pos.coords.longitude;
-        setCoords({ lat, lon });
-        setBuscandoGps(false);
-      },
+      onSuccess,
       (err) => {
-        setBuscandoGps(false);
         if (err.code === err.PERMISSION_DENIED) {
-          setErroGps('Permissão de localização negada. Ative o GPS no navegador.');
-        } else {
-          setErroGps('Não foi possível obter sua localização. Tente novamente.');
+          onErrorFinal(err);
+          return;
         }
+        // Fallback sem alta precisão (funciona melhor em desktop/ambientes fechados)
+        navigator.geolocation.getCurrentPosition(onSuccess, onErrorFinal, {
+          enableHighAccuracy: false,
+          timeout: 10000,
+          maximumAge: 30000,
+        });
       },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
     );
   }, []);
 
