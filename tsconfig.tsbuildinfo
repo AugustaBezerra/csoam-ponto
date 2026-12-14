@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/types.ts","./src/components/AdminScreen.tsx","./src/components/HistoricoScreen.tsx","./src/components/LoginScreen.tsx","./src/components/PontoScreen.tsx","./src/services/firebase.ts","./src/services/pontoService.ts","./src/utils/geo.ts"],"version":"5.6.3"}
